@@ -1,0 +1,4 @@
+flask
+pywebview
+fpdf2
+uharfbuzz

@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
+# KhataDesk mate jaruri system software winget thi aapoaap install kare chhe.
+# Python install karvanu nathi - Python ane libraries aa folder ma (runtime\) j aave chhe.
+# Chalavva: setup_with_winget.bat par double click karo (ke: winget configure -f khatadesk.dsc.yaml)
+properties:
+  configurationVersion: 0.2.0
+  resources:
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: webview2
+      directives:
+        description: WebView2 Runtime (app ni alag window mate)
+        allowPrerelease: true
+      settings:
+        id: Microsoft.EdgeWebView2Runtime
+        source: winget

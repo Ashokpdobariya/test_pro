@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>KhataDesk - Login</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column;font:15px/1.45 "Segoe UI","Nirmala UI","Noto Sans Gujarati",system-ui,sans-serif;background:#eef1f4;color:#14202b}
+main{flex:1;display:grid;place-items:center;padding:20px}
+.card{width:100%;max-width:380px;background:#fff;border:1px solid #d8dee4;border-radius:10px;padding:28px 26px;display:grid;gap:12px;box-shadow:0 6px 24px #1d3b5a14}
+h1{margin:0;font-size:24px;color:#1d3b5a;text-align:center}.sub{margin:-6px 0 6px;text-align:center;color:#64727f}
+label{font-size:13px;color:#64727f;display:grid;gap:4px}
+input,select,button{font:inherit;padding:10px 12px;border:1px solid #d8dee4;border-radius:6px;background:#fff;width:100%}
+input:focus-visible,button:focus-visible{outline:2px solid #1d3b5a;outline-offset:2px}
+button{background:#1d3b5a;color:#fff;border-color:#1d3b5a;cursor:pointer;font-weight:600}button:disabled{opacity:.6;cursor:wait}
+.show{display:flex;align-items:center;gap:8px;font-size:13px;color:#64727f;cursor:pointer}.show input{width:auto}
+.err{min-height:20px;color:#b3261e;font-size:14px;text-align:center}
+.top{display:flex;justify-content:flex-end}.top select{width:auto;padding:5px 8px}
+footer{text-align:center;padding:7px 12px;font-size:12.5px;color:#64727f;background:#fff;border-top:1px solid #d8dee4}
+</style></head><body><main><div class="card">
+<div class="top"><select id="lang" aria-label="Language"><option value="gu">ગુજરાતી</option><option value="gl">Gujlish</option><option value="en">English</option></select></div>
+<h1>KhataDesk</h1><p class="sub" id="sub"></p>
+<label><span id="lu"></span><input id="u" autocomplete="username" autofocus></label>
+<label><span id="lp"></span><input id="p" type="password" autocomplete="current-password"></label>
+<label class="show"><input id="sp" type="checkbox"><span id="ls"></span></label>
+<div class="err" id="err" role="alert"></div>
+<button id="go"></button></div></main>
+<footer>© <span id="yr"></span> KhataDesk · Created by Khush Dobariya</footer>
+<script>
+const TX={sub:['લૉગિન કરો','Login karo','Please log in'],lu:['યુઝરનેમ','Username','Username'],lp:['પાસવર્ડ','Password','Password'],ls:['પાસવર્ડ બતાવો','Password batavo','Show password'],
+go:['લૉગિન','Login','Login'],busy:['તપાસી રહ્યા છીએ...','Tapasi rahya chhie...','Checking...'],
+bad_login:['યુઝરનેમ કે પાસવર્ડ ખોટો છે','Username ke password khotu che','Wrong username or password'],
+locked:['બહુ વધુ ખોટા પ્રયાસ. થોડી વાર પછી ફરી કરો','Bahu vadhu khota prayas. Thodi var pachhi fari karo','Too many wrong attempts. Try again shortly'],
+fail:['લૉગિન થયું નહીં','Login thayu nahi','Login failed']};
+let L='gl';try{L=localStorage.getItem('khata_lang')||'gl'}catch(e){}
+const $=i=>document.getElementById(i),I=()=>Math.max(0,['gu','gl','en'].indexOf(L)),t=k=>TX[k][I()];
+function paint(){$('lang').value=L;document.documentElement.lang=L==='gu'?'gu':'en';['sub','lu','lp','ls'].forEach(k=>$(k).textContent=t(k));$('go').textContent=t('go')}
+$('lang').onchange=e=>{L=e.target.value;try{localStorage.setItem('khata_lang',L)}catch(x){}paint()};
+$('sp').onchange=e=>$('p').type=e.target.checked?'text':'password';
+$('yr').textContent=new Date().getFullYear();paint();
+async function login(){
+  $('err').textContent='';$('go').disabled=true;$('go').textContent=t('busy');
+  try{const r=await fetch('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('u').value,password:$('p').value})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok){location.href='/';return}
+    $('err').textContent=(TX[j.error]?t(j.error):t('fail'))+(j.detail?' ('+j.detail+')':'');$('p').select()
+  }catch(e){$('err').textContent=t('fail')}
+  $('go').disabled=false;$('go').textContent=t('go')}
+$('go').onclick=login;[$('u'),$('p')].forEach(e=>e.addEventListener('keydown',k=>{if(k.key==='Enter')login()}));
+</script></body></html>
